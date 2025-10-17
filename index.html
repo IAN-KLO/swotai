@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Análise SWOT Interativa - KonectAi</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chosen Palette: Calm Tech -->
+    <!-- Application Structure Plan: A single-page dashboard design is used for clarity and immediate access to all information. The structure begins with the company's core identity (Mission, Vision, Values) to provide context. The main feature is a 2x2 interactive SWOT matrix. Clicking any quadrant (e.g., Strengths) dynamically displays its detailed points and a corresponding strategic action plan below. This approach was chosen to create a direct, cause-and-effect user flow, allowing stakeholders to instantly connect an analysis point with a proposed strategic action, making the data more digestible and actionable than a static report. -->
+    <!-- Visualization & Content Choices: Report Info -> SWOT Analysis & Strategic Planning. Goal -> Organize & Inform. Viz/Presentation Method -> Interactive 2x2 Grid (HTML/Tailwind) for the SWOT categories and dynamic text blocks for details and action plans. Interaction -> Clicking a quadrant reveals related content, providing a focused view. Justification -> This method avoids overwhelming the user by presenting information in digestible, user-triggered chunks. The grid is a universally understood framework for SWOT, and the interactivity adds a layer of engagement and clarity. Library/Method -> Vanilla JavaScript for state management and DOM manipulation. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap');
+        .swot-card {
+            transition: all 0.3s ease-in-out;
+            transform-style: preserve-3d;
+        }
+        .swot-card.active {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+        #details-content {
+            transition: opacity 0.5s ease-in-out;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-800">
+
+    <div class="container mx-auto p-4 md:p-8 max-w-6xl">
+        
+        <header class="text-center mb-10">
+            <h1 class="text-4xl md:text-5xl font-bold text-gray-900">Análise Estratégica KonectAi</h1>
+            <p class="mt-2 text-lg text-gray-600">Uma visão interativa da Matriz SWOT e planos de ação para impulsionar o crescimento.</p>
+        </header>
+
+        <main>
+            <section id="identity" class="mb-12">
+                <h2 class="text-2xl font-bold text-center mb-6 text-gray-800">Nossa Identidade</h2>
+                <div class="grid md:grid-cols-3 gap-6 text-center">
+                    <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200">
+                        <h3 class="text-xl font-bold text-teal-600 mb-2">Missão</h3>
+                        <p class="text-gray-600">Dar voz à juventude, transformando suas ideias e necessidades em soluções tecnológicas inovadoras que gerem impacto real na comunidade.</p>
+                    </div>
+                    <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200">
+                        <h3 class="text-xl font-bold text-teal-600 mb-2">Visão</h3>
+                        <p class="text-gray-600">Ser referência como empresa que, tendo como público-alvo os jovens, cria, conecta e inova, mostrando que a tecnologia pode nascer da escuta ativa.</p>
+                    </div>
+                    <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200">
+                        <h3 class="text-xl font-bold text-teal-600 mb-2">Valores</h3>
+                        <p class="text-gray-600">Escuta ativa, inovação guiada pela comunidade, colaboração, inclusão, diversidade e impacto social.</p>
+                    </div>
+                </div>
+            </section>
+            
+            <section id="swot-interactive">
+                <h2 class="text-2xl font-bold text-center mb-6 text-gray-800">Matriz SWOT Interativa</h2>
+                <div id="swot-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6 mb-8">
+                    <button data-swot="strengths" class="swot-card bg-green-100 border-green-300 border-2 p-6 rounded-xl shadow-md hover:shadow-lg hover:border-green-400 focus:outline-none focus:ring-2 focus:ring-green-400 focus:ring-offset-2">
+                        <h3 class="text-2xl font-bold text-green-800">Forças 💪</h3>
+                        <p class="text-green-700 mt-2">Nossos diferenciais internos.</p>
+                    </button>
+                    <button data-swot="weaknesses" class="swot-card bg-yellow-100 border-yellow-300 border-2 p-6 rounded-xl shadow-md hover:shadow-lg hover:border-yellow-400 focus:outline-none focus:ring-2 focus:ring-yellow-400 focus:ring-offset-2">
+                        <h3 class="text-2xl font-bold text-yellow-800">Fraquezas 📉</h3>
+                        <p class="text-yellow-700 mt-2">Pontos internos a melhorar.</p>
+                    </button>
+                    <button data-swot="opportunities" class="swot-card bg-blue-100 border-blue-300 border-2 p-6 rounded-xl shadow-md hover:shadow-lg hover:border-blue-400 focus:outline-none focus:ring-2 focus:ring-blue-400 focus:ring-offset-2">
+                        <h3 class="text-2xl font-bold text-blue-800">Oportunidades 🚀</h3>
+                        <p class="text-blue-700 mt-2">Fatores externos a nosso favor.</p>
+                    </button>
+                    <button data-swot="threats" class="swot-card bg-red-100 border-red-300 border-2 p-6 rounded-xl shadow-md hover:shadow-lg hover:border-red-400 focus:outline-none focus:ring-2 focus:ring-red-400 focus:ring-offset-2">
+                        <h3 class="text-2xl font-bold text-red-800">Ameaças ⚠️</h3>
+                        <p class="text-red-700 mt-2">Fatores externos que exigem atenção.</p>
+                    </button>
+                </div>
+            </section>
+            
+            <section id="details" class="bg-white p-6 md:p-8 rounded-2xl shadow-lg border border-gray-200 min-h-[300px]">
+                <div id="details-content" class="opacity-0">
+                    <h3 id="details-title" class="text-3xl font-bold mb-4"></h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                        <div>
+                            <h4 class="text-xl font-semibold mb-2 border-b-2 pb-1" id="points-title"></h4>
+                            <ul id="details-list" class="list-disc list-inside space-y-2 text-gray-700"></ul>
+                        </div>
+                        <div class="bg-gray-100 p-4 rounded-lg">
+                            <h4 class="text-xl font-semibold mb-2 border-b-2 pb-1" id="actions-title"></h4>
+                            <ul id="actions-list" class="list-disc list-inside space-y-2 text-gray-700"></ul>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <footer class="text-center mt-12 py-4 border-t">
+            <p class="text-gray-500">© 2025 KonectAi - Análise Estratégica.</p>
+        </footer>
+
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const swotData = {
+                strengths: {
+                    title: "Forças",
+                    pointsTitle: "Pontos-Chave",
+                    actionsTitle: "Plano de Ação: Potencializar",
+                    color: "text-green-800",
+                    borderColor: "border-green-600",
+                    points: [
+                        "Missão e visão claras com foco em impacto social, gerando forte apelo de marca.",
+                        "Conceito de negócio validado pelo sucesso do projeto anterior (KDaBoa).",
+                        "Público-alvo duplo bem definido (jovens e comércios locais), criando um ecossistema sinérgico.",
+                        "Abordagem de inovação guiada pela comunidade, o que fomenta lealdade e engajamento."
+                    ],
+                    actions: [
+                        "Utilizar o KDaBoa como case de sucesso em materiais de marketing para atrair novos parceiros comerciais.",
+                        "Criar campanhas de conteúdo que reforcem a missão social para fortalecer a comunidade e atrair talentos.",
+                        "Desenvolver um programa de embaixadores jovens para ampliar o alcance de forma autêntica."
+                    ]
+                },
+                weaknesses: {
+                    title: "Fraquezas",
+                    pointsTitle: "Pontos-Chave",
+                    actionsTitle: "Plano de Ação: Mitigar",
+                    color: "text-yellow-800",
+                    borderColor: "border-yellow-600",
+                    points: [
+                        "Modelo de monetização para novas ideias (além do KDaBoa) ainda não está claro.",
+                        "A 'escuta ativa' pode se tornar um gargalo difícil de escalar com o crescimento da base de usuários.",
+                        "Alta dependência da capacidade técnica da equipe para transformar ideias em produtos viáveis.",
+                        "A marca 'KonectAi' é mais abstrata e pode ser mais difícil de comunicar do que o 'KDaBoa'."
+                    ],
+                    actions: [
+                        "Estruturar e testar diferentes modelos de receita (ex: consultoria, assinaturas, projetos comissionados).",
+                        "Desenvolver uma plataforma interna com IA para triagem, agrupamento e priorização das ideias enviadas.",
+                        "Criar um roadmap de comunicação claro para explicar o propósito da KonectAi, usando o KDaBoa como exemplo prático."
+                    ]
+                },
+                opportunities: {
+                    title: "Oportunidades",
+                    pointsTitle: "Pontos-Chave",
+                    actionsTitle: "Plano de Ação: Explorar",
+                    color: "text-blue-800",
+                    borderColor: "border-blue-600",
+                    points: [
+                        "Expansão do modelo de negócio para outros nichos e comunidades (artistas, estudantes, esportistas).",
+                        "Parcerias com instituições de ensino e órgãos públicos para resolver problemas cívicos.",
+                        "Monetização de dados anonimizados sobre tendências da juventude para pesquisa de mercado.",
+                        "Implementação de gamificação na plataforma para aumentar o engajamento na submissão e desenvolvimento de ideias."
+                    ],
+                    actions: [
+                        "Lançar um projeto piloto com uma universidade local para testar a expansão do modelo.",
+                        "Estruturar uma proposta de valor para parcerias governamentais focada em 'smart cities' e participação cidadã.",
+                        "Desenvolver um dashboard de tendências como um futuro produto de dados (B2B)."
+                    ]
+                },
+                threats: {
+                    title: "Ameaças",
+                    pointsTitle: "Pontos-Chave",
+                    actionsTitle: "Plano de Ação: Monitorar",
+                    color: "text-red-800",
+                    borderColor: "border-red-600",
+                    points: [
+                        "Grandes players de tecnologia (Google, Meta) podem lançar funcionalidades similares de descoberta local.",
+                        "Risco de 'fadiga da comunidade' ou baixa adesão se as ideias enviadas não gerarem resultados visíveis.",
+                        "Necessidade de constante atualização tecnológica para se manter relevante para o público jovem.",
+                        "Recessões econômicas podem reduzir o investimento de comércios locais em marketing e tecnologia."
+                    ],
+                    actions: [
+                        "Focar na criação de uma comunidade forte e um nicho hiperlocal que grandes empresas não conseguem replicar.",
+                        "Garantir transparência no processo de seleção e desenvolvimento de ideias, comunicando o status de cada projeto.",
+                        "Diversificar as fontes de receita para reduzir a dependência exclusiva dos comércios locais."
+                    ]
+                }
+            };
+
+            const swotGrid = document.getElementById('swot-grid');
+            const detailsContent = document.getElementById('details-content');
+            const detailsTitle = document.getElementById('details-title');
+            const pointsTitle = document.getElementById('points-title');
+            const actionsTitle = document.getElementById('actions-title');
+            const detailsList = document.getElementById('details-list');
+            const actionsList = document.getElementById('actions-list');
+            const swotCards = document.querySelectorAll('.swot-card');
+
+            function updateDetails(key) {
+                const data = swotData[key];
+                if (!data) return;
+
+                detailsContent.style.opacity = 0;
+                
+                setTimeout(() => {
+                    detailsTitle.textContent = data.title;
+                    detailsTitle.className = `text-3xl font-bold mb-4 ${data.color}`;
+
+                    pointsTitle.textContent = data.pointsTitle;
+                    pointsTitle.className = `text-xl font-semibold mb-2 ${data.color} ${data.borderColor}`;
+
+                    actionsTitle.textContent = data.actionsTitle;
+                    actionsTitle.className = `text-xl font-semibold mb-2 ${data.color} ${data.borderColor}`;
+
+                    detailsList.innerHTML = data.points.map(point => `<li>${point}</li>`).join('');
+                    actionsList.innerHTML = data.actions.map(action => `<li>${action}</li>`).join('');
+
+                    detailsContent.style.opacity = 1;
+                }, 200);
+
+                swotCards.forEach(card => {
+                    card.classList.remove('active');
+                    if (card.dataset.swot === key) {
+                        card.classList.add('active');
+                    }
+                });
+            }
+
+            swotGrid.addEventListener('click', (e) => {
+                const card = e.target.closest('.swot-card');
+                if (card && card.dataset.swot) {
+                    updateDetails(card.dataset.swot);
+                }
+            });
+
+            updateDetails('strengths');
+        });
+    </script>
+</body>
+</html>
